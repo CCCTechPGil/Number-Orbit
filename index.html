@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Number Orbit — 1 to 50</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a101b;color:#ecf4ff;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center;min-height:100vh;padding:12px} .game{width:100%;max-width:560px;margin:auto;background:radial-gradient(ellipse at 50% 38%,#182941,#0b1424 70%);border:1px solid #27374d;border-radius:22px;padding:clamp(12px,3vw,22px);box-shadow:0 12px 44px #0004} .top{display:flex;align-items:center;justify-content:space-between;gap:8px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.19em;color:#86a4ca}.name{font-size:26px;font-weight:800;letter-spacing:-1px;margin:2px 0 12px}.round{font-size:12px;color:#b9c9df;white-space:nowrap}.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}.stat{min-width:0;padding:9px 7px;background:#101d30;border:1px solid #2b3c53;border-radius:11px;text-align:center}.label{font-size:10px;letter-spacing:.07em;color:#9eb2cc;text-transform:uppercase;font-weight:700}.value{font-size:clamp(17px,4.6vw,25px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25;margin-top:3px}.next{color:#64e7ff}.danger{color:#ff8c8c}.progress{height:5px;background:#23364b;border-radius:5px;margin:12px 0 0;overflow:hidden}.progress div{height:100%;width:0;background:#5ae1a7;border-radius:5px;transition:width .12s}.board{display:block;width:100%;max-width:480px;aspect-ratio:1;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:visible}.track{fill:none;stroke:#314c6c;stroke-width:1.1;stroke-dasharray:3 5}.track.fixed{stroke:#4c6484;stroke-dasharray:none}.token{cursor:pointer;outline:none}.token circle{fill:#223b59;stroke:#6b91bb;stroke-width:1.3;transition:fill .13s,stroke .13s}.token text{fill:#f2f7ff;font-size:15px;font-weight:800;pointer-events:none;text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}.token:focus-visible circle{stroke:#fff;stroke-width:3}.token.done{cursor:default}.token.done circle{fill:#145d49;stroke:#65e6ad}.token.done text{fill:#b9ffe2}.token.wrong circle{fill:#862e40;stroke:#ff99a6}.center-label{font-size:9px;letter-spacing:1.6px;font-weight:700;fill:#8ba7c7;text-anchor:middle}.center-value{font-size:35px;font-weight:850;fill:#6ceaff;text-anchor:middle;dominant-baseline:central}.status{min-height:42px;text-align:center;color:#d5e3f5;font-size:13px;line-height:1.45;display:flex;align-items:center;justify-content:center;padding:0 6px}.bestline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 12px;font-size:12px;color:#a9bed8}.bestline strong{color:#83efb9;font-variant-numeric:tabular-nums}.actions{display:flex;gap:8px}.actions button{border:0;border-radius:11px;font:inherit;font-size:14px;font-weight:750;min-height:44px;padding:10px 14px;cursor:pointer;touch-action:manipulation}.primary{flex:1;background:#6ceaff;color:#082134}.secondary{background:#21334b;color:#c8daef}.actions button:disabled{opacity:.4;cursor:default}.rules{color:#8fa5c1;font-size:11px;text-align:center;line-height:1.5;margin:12px 0 0}.legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;color:#9eb4ce;font-size:10px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:#6b91bb}.dot.green{background:#65e6ad}.dot.red{background:#ff8c8c}@media(prefers-reduced-motion:reduce){.progress div,.token circle{transition:none}}
+</style>
+</head>
+<body>
+<main class="game" aria-label="Number Orbit game">
+  <div class="top"><div><div class="eyebrow">REACTION • FOCUS • SPEED</div><h1 class="name">Number Orbit</h1></div><div class="round" id="round">Round 1</div></div>
+  <div class="stats"><div class="stat"><div class="label">Find next</div><div class="value next" id="next">1</div></div><div class="stat"><div class="label" id="timeLabel">Elapsed</div><div class="value" id="time">0:00.00</div></div><div class="stat"><div class="label">Target</div><div class="value" id="target">No limit</div></div></div>
+  <div class="progress" role="progressbar" aria-label="Numbers found" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0" id="progress"><div id="bar"></div></div>
+  <svg class="board" id="board" viewBox="0 0 440 440" aria-label="Three rings of shuffled numbers from 1 to 50">
+    <circle cx="220" cy="220" r="190" class="track"/><circle cx="220" cy="220" r="137" class="track fixed"/><circle cx="220" cy="220" r="83" class="track"/>
+    <circle cx="220" cy="220" r="53" fill="#0b1829" stroke="#324d6d" stroke-width="1.4"/>
+    <text x="220" y="201" class="center-label">FIND NEXT</text><text x="220" y="231" class="center-value" id="center">1</text>
+    <g id="tokens"></g>
+  </svg>
+  <div class="legend"><span><i class="dot"></i>To find</span><span><i class="dot green"></i>Correct</span><span><i class="dot red"></i>Wrong tap</span></div>
+  <div class="status" id="status" role="status" aria-live="polite">First round has no time limit. Set your benchmark!</div>
+  <div class="bestline"><span>Personal best: <strong id="best">—</strong></span><span id="found">0 / 50 found</span></div>
+  <div class="actions"><button class="primary" id="start">Start round 1</button><button class="secondary" id="reset">Reset best</button></div>
+  <p class="rules">Tap 1–50 in order. Outer and inner rings spin clockwise; the middle stays still. Beat your best to set the next deadline.</p>
+</main>
+<script>
+(()=>{
+  const $=id=>document.getElementById(id), ns='http://www.w3.org/2000/svg';
+  const ui=Object.fromEntries(['round','next','timeLabel','time','target','progress','bar','center','tokens','status','best','found','start','reset'].map(x=>[x,$(x)]));
+  const rings=[{count:22,r:190,s:2*Math.PI/40,size:19},{count:17,r:137,s:0,size:18},{count:11,r:83,s:2*Math.PI/24,size:18}];
+  let phase='idle', round=1, best=null, target=null, next=1, startAt=0, raf=0, tokens=[];
+  const format=ms=>{const c=Math.floor(Math.max(0,ms)/10);return Math.floor(c/6000)+':'+String(Math.floor(c/100)%60).padStart(2,'0')+'.'+String(c%100).padStart(2,'0')};
+  const shuffle=()=>{const a=Array.from({length:50},(_,i)=>i+1);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  function svg(tag,attrs){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el}
+  function build(show){ui.tokens.replaceChildren();tokens=[];const a=shuffle();let i=0;for(const r of rings){for(let k=0;k<r.count;k++){const n=a[i++],g=svg('g',{class:'token',role:'button','aria-label':show?`Number ${n}`:'Hidden number',tabindex:show?0:-1,'aria-disabled':show?'false':'true'}),c=svg('circle',{r:r.size}),t=svg('text',{x:0,y:0});t.textContent=show?n:'·';g.append(c,t);ui.tokens.append(g);const token={n,g,r,angle:2*Math.PI*k/r.count-Math.PI/2,done:false,flash:null};g.addEventListener('click',()=>choose(token));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(token)}});tokens.push(token)}}position(0)}
+  function position(ms){for(const t of tokens){const a=t.angle+t.r.s*ms/1000;t.g.setAttribute('transform',`translate(${(220+t.r.r*Math.cos(a)).toFixed(2)} ${(220+t.r.r*Math.sin(a)).toFixed(2)})`)}}
+  function progress(){ui.next.textContent=ui.center.textContent=next>50?'✓':next;ui.found.textContent=`${next-1} / 50 found`;ui.bar.style.width=`${(next-1)*2}%`;ui.progress.setAttribute('aria-valuenow',next-1)}
+  function setTime(elapsed){const remaining=target===null?elapsed:Math.max(0,target-elapsed);ui.time.textContent=format(remaining);ui.time.classList.toggle('danger',target!==null&&remaining<=5000)}
+  function header(){ui.round.textContent=`Round ${round}`;ui.target.textContent=target===null?'No limit':format(target);ui.timeLabel.textContent=target===null?'Elapsed':'Time left';ui.best.textContent=best===null?'—':format(best)}
+  function start(){if(phase==='running')return;target=best;next=1;phase='running';header();progress();setTime(0);build(true);ui.status.textContent='Find the numbers in sequence. Keep an eye on the moving rings!';ui.start.disabled=true;ui.start.textContent='Round in progress';ui.reset.disabled=true;startAt=performance.now();raf=requestAnimationFrame(tick)}
+  function tick(now){if(phase!=='running')return;const elapsed=Math.max(0,now-startAt);if(target!==null&&elapsed>=target){finish(false,target);return}position(elapsed);setTime(elapsed);raf=requestAnimationFrame(tick)}
+  function choose(token){if(phase!=='running'||token.done)return;const elapsed=performance.now()-startAt;if(target!==null&&elapsed>=target){finish(false,target);return}if(token.n!==next){token.g.classList.add('wrong');clearTimeout(token.flash);token.flash=setTimeout(()=>token.g.classList.remove('wrong'),240);return}token.done=true;token.g.classList.remove('wrong');token.g.classList.add('done');token.g.setAttribute('aria-disabled','true');token.g.setAttribute('tabindex','-1');next++;progress();if(next===51)finish(true,elapsed)}
+  function finish(success,elapsed){cancelAnimationFrame(raf);phase=success?'won':'lost';position(elapsed);setTime(elapsed);for(const t of tokens){t.g.setAttribute('tabindex','-1');t.g.setAttribute('aria-disabled','true')}if(success){const previous=best;best=elapsed;ui.best.textContent=format(best);ui.status.textContent=previous===null?`Benchmark set: ${format(best)}. Your next round must be faster!`:`New personal best: ${format(best)}! ${((previous-best)/1000).toFixed(2)}s faster.`}else{ui.status.textContent=`Time's up! You found ${next-1} of 50. Try again against the same target.`}round++;ui.start.textContent=success?'Next round':'Try again';ui.start.disabled=false;ui.reset.disabled=false}
+  function reset(){if(phase==='running')return;cancelAnimationFrame(raf);for(const t of tokens)clearTimeout(t.flash);phase='idle';round=1;best=target=null;next=1;header();progress();setTime(0);build(false);ui.status.textContent='First round has no time limit. Set your benchmark!';ui.start.disabled=false;ui.start.textContent='Start round 1';ui.reset.disabled=false}
+  ui.start.addEventListener('click',start);ui.reset.addEventListener('click',reset);reset();
+})();
+</script>
+</body>
+</html>
