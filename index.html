@@ -4,13 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Number Orbit — 1 to 50</title>
+<meta name="orbit-api-origin" content="https://number-orbit.caraboux.workers.dev">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0a101b;color:#ecf4ff;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center;min-height:100vh;padding:12px} .game{width:100%;max-width:560px;margin:auto;background:radial-gradient(ellipse at 50% 38%,#182941,#0b1424 70%);border:1px solid #27374d;border-radius:22px;padding:clamp(12px,3vw,22px);box-shadow:0 12px 44px #0004} .top{display:flex;align-items:center;justify-content:space-between;gap:8px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.19em;color:#86a4ca}.name{font-size:26px;font-weight:800;letter-spacing:-1px;margin:2px 0 12px}.round{font-size:12px;color:#b9c9df;white-space:nowrap}.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}.stat{min-width:0;padding:9px 7px;background:#101d30;border:1px solid #2b3c53;border-radius:11px;text-align:center}.label{font-size:10px;letter-spacing:.07em;color:#9eb2cc;text-transform:uppercase;font-weight:700}.value{font-size:clamp(17px,4.6vw,25px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25;margin-top:3px}.next{color:#64e7ff}.danger{color:#ff8c8c}.progress{height:5px;background:#23364b;border-radius:5px;margin:12px 0 0;overflow:hidden}.progress div{height:100%;width:0;background:#5ae1a7;border-radius:5px;transition:width .12s}.board{display:block;width:100%;max-width:480px;aspect-ratio:1;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:visible}.track{fill:none;stroke:#314c6c;stroke-width:1.1;stroke-dasharray:3 5}.track.fixed{stroke:#4c6484;stroke-dasharray:none}.token{cursor:pointer;outline:none}.token circle{fill:#223b59;stroke:#6b91bb;stroke-width:1.3;transition:fill .13s,stroke .13s}.token text{fill:#f2f7ff;font-size:15px;font-weight:800;pointer-events:none;text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}.token:focus-visible circle{stroke:#fff;stroke-width:3}.token.done{cursor:default}.token.done circle{fill:#145d49;stroke:#65e6ad}.token.done text{fill:#b9ffe2}.token.wrong circle{fill:#862e40;stroke:#ff99a6}.center-label{font-size:9px;letter-spacing:1.6px;font-weight:700;fill:#8ba7c7;text-anchor:middle}.center-value{font-size:35px;font-weight:850;fill:#6ceaff;text-anchor:middle;dominant-baseline:central}.status{min-height:42px;text-align:center;color:#d5e3f5;font-size:13px;line-height:1.45;display:flex;align-items:center;justify-content:center;padding:0 6px}.bestline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 12px;font-size:12px;color:#a9bed8}.bestline strong{color:#83efb9;font-variant-numeric:tabular-nums}.actions{display:flex;gap:8px}.actions button{border:0;border-radius:11px;font:inherit;font-size:14px;font-weight:750;min-height:44px;padding:10px 14px;cursor:pointer;touch-action:manipulation}.primary{flex:1;background:#6ceaff;color:#082134}.secondary{background:#21334b;color:#c8daef}.actions button:disabled{opacity:.4;cursor:default}.rules{color:#8fa5c1;font-size:11px;text-align:center;line-height:1.5;margin:12px 0 0}.legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;color:#9eb4ce;font-size:10px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:#6b91bb}.dot.green{background:#65e6ad}.dot.red{background:#ff8c8c}@media(prefers-reduced-motion:reduce){.progress div,.token circle{transition:none}}
+
+.arena{background:#0c192b;border:1px solid #345071;border-radius:14px;margin:8px 0 12px;padding:12px}
+.arena h2,.standings h2{font-size:16px;margin:0 0 6px}.arena p,.standings p{font-size:12px;color:#b8cbe4;margin:6px 0}
+.arena .crown{font-size:17px;color:#ffe29a;font-weight:800;overflow-wrap:anywhere}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.controls input,.controls button,.sharelink{font:inherit;font-size:14px;border:1px solid #4a6385;border-radius:9px;min-height:42px;padding:8px 10px;background:#17283e;color:#edf5ff}
+.controls input{flex:1;min-width:130px}.controls button{background:#273e5d;cursor:pointer}
+.controls input:focus-visible,.controls button:focus-visible,.sharelink:focus-visible{outline:2px solid #65e6ad;outline-offset:2px}
+.standings{border-top:1px solid #345071;margin-top:18px;padding-top:14px}
+.standings ol{margin:10px 0;padding-left:28px;color:#afc7e3;font-variant-numeric:tabular-nums}
+.standings li{padding:6px 3px;border-bottom:1px solid #24354d}.standings li:first-child{color:#ffe29a}
+.standings li span{display:inline-block;overflow-wrap:anywhere;max-width:58%}.standings li strong{float:right}
+.sharelink{width:100%;margin-top:8px}.arena [hidden],.standings [hidden]{display:none}
+
 </style>
 </head>
 <body>
 <main class="game" aria-label="Number Orbit game">
   <div class="top"><div><div class="eyebrow">REACTION • FOCUS • SPEED</div><h1 class="name">Number Orbit</h1></div><div class="round" id="round">Round 1</div></div>
+
+  <section class="arena" aria-label="Challenge and ranked play">
+    <h2>Time to beat</h2>
+    <div class="crown" id="crown">Loading shared leaderboard…</div>
+    <p id="friend" hidden></p>
+    <form class="controls" id="rankForm">
+      <input id="alias" aria-label="Player nickname" placeholder="Choose a nickname" maxlength="20" autocomplete="off" required pattern="[A-Za-z0-9][A-Za-z0-9 _\\-]{1,19}">
+      <button id="rankStart" type="submit" disabled>Start ranked</button>
+    </form>
+    <p id="rankHint">Ranked times and nicknames appear on the shared board. Use a nickname, not your full name.</p>
+  </section>
   <div class="stats"><div class="stat"><div class="label">Find next</div><div class="value next" id="next">1</div></div><div class="stat"><div class="label" id="timeLabel">Elapsed</div><div class="value" id="time">0:00.00</div></div><div class="stat"><div class="label">Target</div><div class="value" id="target">No limit</div></div></div>
   <div class="progress" role="progressbar" aria-label="Numbers found" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0" id="progress"><div id="bar"></div></div>
   <svg class="board" id="board" viewBox="0 0 440 440" aria-label="Three rings of shuffled numbers from 1 to 50">
@@ -22,8 +48,17 @@
   <div class="legend"><span><i class="dot"></i>To find</span><span><i class="dot green"></i>Correct</span><span><i class="dot red"></i>Wrong tap</span></div>
   <div class="status" id="status" role="status" aria-live="polite">First round has no time limit. Set your benchmark!</div>
   <div class="bestline"><span>Personal best: <strong id="best">—</strong></span><span id="found">0 / 50 found</span></div>
-  <div class="actions"><button class="primary" id="start">Start round 1</button><button class="secondary" id="reset">Reset best</button></div>
-  <p class="rules">Tap 1–50 in order. Outer and inner rings spin clockwise; the middle stays still. Beat your best to set the next deadline.</p>
+  <div class="actions"><button class="primary" id="start">Start practice</button><button class="secondary" id="reset">Reset practice</button></div>
+  <p class="rules">Tap 1–50 in order. Outer and inner rings spin clockwise; the middle stays still. Practice keeps your own countdown. Ranked runs have no countdown: finish all 50 to post a time.</p>
+
+  <section class="standings" aria-labelledby="standingTitle">
+    <h2 id="standingTitle">Leaderboard</h2>
+    <p id="boardState" role="status">Checking for times…</p>
+    <ol id="scores"></ol>
+    <div class="controls"><button type="button" id="refresh">Refresh scores</button><button type="button" id="share" hidden>Share my time</button></div>
+    <input type="url" id="sharelink" class="sharelink" aria-label="Challenge link" readonly hidden>
+    <p id="shareState" role="status"></p>
+  </section>
 </main>
 <script>
 (()=>{
@@ -31,6 +66,93 @@
   const ui=Object.fromEntries(['round','next','timeLabel','time','target','progress','bar','center','tokens','status','best','found','start','reset'].map(x=>[x,$(x)]));
   const rings=[{count:22,r:190,s:2*Math.PI/40,size:19},{count:17,r:137,s:0,size:18},{count:11,r:83,s:2*Math.PI/24,size:18}];
   let phase='idle', round=1, best=null, target=null, next=1, startAt=0, raf=0, tokens=[];
+  let ranked=null, marks=[], starting=false, saving=false, online=false, shared=[], challenge=null, connection=0;
+  function remember(key,value){try{ if(arguments.length===2)localStorage.setItem(key,value);else return localStorage.getItem(key); }catch{} return null;}
+  let key=remember('orbit-player-key');
+  function playerKey(){if(!key){key=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');remember('orbit-player-key',key)} return key;}
+  let personalLink=remember('orbit-score-link');
+  $('share').hidden=!personalLink;
+  $('alias').value=remember('orbit-player-alias')||'';
+  const getChallengeID=()=>new URLSearchParams(location.hash.slice(1)).get('challenge');
+  async function request(path,body){
+    if(!/^https?:$/.test(location.protocol))throw new Error('Shared scores require the hosted game.');
+    const apiOrigin=document.querySelector('meta[name=orbit-api-origin]').content||location.origin;
+    const r=await fetch(new URL('/api/'+path,apiOrigin),{method:body?'POST':'GET',cache:'no-store',signal:AbortSignal.timeout(8000),...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+    let data;
+    try{data=await r.json()}catch{throw new Error('Shared scores are unavailable. Practice still works.')}
+    if(!r.ok)throw new Error(data.error||'Shared scores are unavailable.');
+    return data;
+  }
+  function controls(){
+    const busy=starting||saving||phase==='running';
+    $('rankStart').disabled=busy||!online;
+    $('alias').disabled=busy;
+    ui.start.disabled=ui.reset.disabled=busy;
+  }
+  function showScores(){
+    $('scores').replaceChildren();
+    for(const row of shared){
+      const li=document.createElement('li'), name=document.createElement('span'), time=document.createElement('strong');
+      name.textContent=row.alias;time.textContent=format(row.elapsed);li.append(name,time);$('scores').append(li);
+    }
+    $('crown').textContent=!online?'Shared board offline':shared.length?'♛ '+shared[0].alias+' · '+format(shared[0].elapsed):'Be the first to set a time';
+    $('boardState').textContent=online?(shared.length?'Fastest 20 nicknames · one best time each':'No scores yet. Finish a ranked round to claim the first spot.'):'Shared scores are unavailable here. You can still play practice.';
+  }
+  async function refresh(){
+    const version=++connection;
+    try{const data=await request('leaderboard');if(version!==connection)return;shared=data.scores;online=true}
+    catch{if(version!==connection)return;online=false}
+    showScores();controls();
+  }
+  async function loadChallenge(){
+    const id=getChallengeID();
+    challenge=null;
+    $('friend').hidden=!id;
+    if(!id)return;
+    $('friend').textContent='Loading challenge…';
+    try{const data=await request('challenge?id='+encodeURIComponent(id));
+      if(id!==getChallengeID())return;
+      challenge=data.challenge;
+      $('friend').textContent='Challenge from '+challenge.alias+': '+format(challenge.elapsed);}
+    catch{if(id===getChallengeID()) $('friend').textContent='This challenge is unavailable. You can still chase the leaderboard.';}
+  }
+  $('rankForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(starting||saving||!online||phase==='running')return;
+    starting=true; controls();ui.status.textContent='Starting your ranked round…';
+    const alias=$('alias').value.trim();
+    try{
+      const session=await request('start',{alias,key:playerKey()});
+      remember('orbit-player-alias',alias); starting=false;start({id:session.id,alias,aim:challenge??shared[0]??null});
+    }catch(e){starting=false;controls();ui.status.textContent=e.message;}
+  });
+  async function rankResult(session, elapsed) {
+    saving=true; controls();ui.status.textContent='Finished in '+format(elapsed)+'. Checking your score…';
+    {
+      try{
+        ++connection;
+        const data=await request('finish',{key:playerKey(),id:session.id,elapsed,marks});
+        shared=data.scores;online=true;showScores();
+        personalLink=data.personal.id;remember('orbit-score-link',personalLink);$('share').hidden=false;
+        const top=data.improved&&shared[0]?.id===data.personal.id;
+        const beat=session.aim&&elapsed<session.aim.elapsed;
+        ui.status.textContent=(top?'Crown claimed! ':(data.improved?'New ranked personal best. ':'Your faster ranked time stays on the board. '))+
+          format(elapsed)+(beat&&challenge?' · Challenge beaten!':'');
+      }catch(e){
+        ui.status.textContent='Finished in '+format(elapsed)+'. '+e.message;
+      }
+    }
+    saving=false;controls();
+  }
+  window.addEventListener('hashchange',loadChallenge);
+  $('refresh').addEventListener('click',refresh);
+  $('share').addEventListener('click',async ()=>{
+    if(!personalLink)return;
+    const link=new URL(location.href);link.hash='challenge='+encodeURIComponent(personalLink);
+    const input=$('sharelink');input.value=link.href;input.hidden=false;input.select();
+    try{await navigator.clipboard.writeText(link.href);$('shareState').textContent='Challenge link copied.';}
+    catch{$('shareState').textContent='Copy the selected link to challenge someone.';}
+  });
   const format=ms=>{const c=Math.floor(Math.max(0,ms)/10);return Math.floor(c/6000)+':'+String(Math.floor(c/100)%60).padStart(2,'0')+'.'+String(c%100).padStart(2,'0')};
   const shuffle=()=>{const a=Array.from({length:50},(_,i)=>i+1);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   function svg(tag,attrs){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el}
@@ -38,14 +160,15 @@
   function position(ms){for(const t of tokens){const a=t.angle+t.r.s*ms/1000;t.g.setAttribute('transform',`translate(${(220+t.r.r*Math.cos(a)).toFixed(2)} ${(220+t.r.r*Math.sin(a)).toFixed(2)})`)}}
   function progress(){ui.next.textContent=ui.center.textContent=next>50?'✓':next;ui.found.textContent=`${next-1} / 50 found`;ui.bar.style.width=`${(next-1)*2}%`;ui.progress.setAttribute('aria-valuenow',next-1)}
   function setTime(elapsed){const remaining=target===null?elapsed:Math.max(0,target-elapsed);ui.time.textContent=format(remaining);ui.time.classList.toggle('danger',target!==null&&remaining<=5000)}
-  function header(){ui.round.textContent=`Round ${round}`;ui.target.textContent=target===null?'No limit':format(target);ui.timeLabel.textContent=target===null?'Elapsed':'Time left';ui.best.textContent=best===null?'—':format(best)}
-  function start(){if(phase==='running')return;target=best;next=1;phase='running';header();progress();setTime(0);build(true);ui.status.textContent='Find the numbers in sequence. Keep an eye on the moving rings!';ui.start.disabled=true;ui.start.textContent='Round in progress';ui.reset.disabled=true;startAt=performance.now();raf=requestAnimationFrame(tick)}
+  function header(){ui.round.textContent=ranked?'Ranked run':`Round ${round}`;ui.target.textContent=ranked?(ranked.aim?format(ranked.aim.elapsed):'Set a time'):(target===null?'No limit':format(target));ui.timeLabel.textContent=target===null?'Elapsed':'Time left';ui.best.textContent=best===null?'—':format(best)}
+  function start(session=null){if(phase==='running'||saving||starting)return;ranked=session;marks=[];target=ranked?null:best;next=1;phase='running';header();progress();setTime(0);build(true);ui.status.textContent='Find the numbers in sequence. Keep an eye on the moving rings!';ui.start.disabled=true;ui.start.textContent='Round in progress';ui.reset.disabled=true;controls();startAt=performance.now();raf=requestAnimationFrame(tick)}
   function tick(now){if(phase!=='running')return;const elapsed=Math.max(0,now-startAt);if(target!==null&&elapsed>=target){finish(false,target);return}position(elapsed);setTime(elapsed);raf=requestAnimationFrame(tick)}
-  function choose(token){if(phase!=='running'||token.done)return;const elapsed=performance.now()-startAt;if(target!==null&&elapsed>=target){finish(false,target);return}if(token.n!==next){token.g.classList.add('wrong');clearTimeout(token.flash);token.flash=setTimeout(()=>token.g.classList.remove('wrong'),240);return}token.done=true;token.g.classList.remove('wrong');token.g.classList.add('done');token.g.setAttribute('aria-disabled','true');token.g.setAttribute('tabindex','-1');next++;progress();if(next===51)finish(true,elapsed)}
-  function finish(success,elapsed){cancelAnimationFrame(raf);phase=success?'won':'lost';position(elapsed);setTime(elapsed);for(const t of tokens){t.g.setAttribute('tabindex','-1');t.g.setAttribute('aria-disabled','true')}if(success){const previous=best;best=elapsed;ui.best.textContent=format(best);ui.status.textContent=previous===null?`Benchmark set: ${format(best)}. Your next round must be faster!`:`New personal best: ${format(best)}! ${((previous-best)/1000).toFixed(2)}s faster.`}else{ui.status.textContent=`Time's up! You found ${next-1} of 50. Try again against the same target.`}round++;ui.start.textContent=success?'Next round':'Try again';ui.start.disabled=false;ui.reset.disabled=false}
-  function reset(){if(phase==='running')return;cancelAnimationFrame(raf);for(const t of tokens)clearTimeout(t.flash);phase='idle';round=1;best=target=null;next=1;header();progress();setTime(0);build(false);ui.status.textContent='First round has no time limit. Set your benchmark!';ui.start.disabled=false;ui.start.textContent='Start round 1';ui.reset.disabled=false}
-  ui.start.addEventListener('click',start);ui.reset.addEventListener('click',reset);reset();
+  function choose(token){if(phase!=='running'||token.done)return;const elapsed=performance.now()-startAt;if(target!==null&&elapsed>=target){finish(false,target);return}if(token.n!==next){token.g.classList.add('wrong');clearTimeout(token.flash);token.flash=setTimeout(()=>token.g.classList.remove('wrong'),240);return}token.done=true;token.g.classList.remove('wrong');token.g.classList.add('done');token.g.setAttribute('aria-disabled','true');token.g.setAttribute('tabindex','-1');if(ranked)marks.push(Math.round(elapsed));next++;progress();if(next===51)finish(true,elapsed)}
+  function finish(success,elapsed){cancelAnimationFrame(raf);phase=success?'won':'lost';position(elapsed);setTime(elapsed);for(const t of tokens){t.g.setAttribute('tabindex','-1');t.g.setAttribute('aria-disabled','true')}if(ranked){const session=ranked;ui.start.textContent='Start practice';void rankResult(session,marks[49]);return;}if(success){const previous=best;best=elapsed;ui.best.textContent=format(best);ui.status.textContent=previous===null?`Benchmark set: ${format(best)}. Your next round must be faster!`:`New personal best: ${format(best)}! ${((previous-best)/1000).toFixed(2)}s faster.`}else{ui.status.textContent=`Time's up! You found ${next-1} of 50. Try again against the same target.`}round++;ui.start.textContent=success?'Next practice round':'Retry practice';controls()}
+  function reset(){if(phase==='running'||starting||saving)return;ranked=null;cancelAnimationFrame(raf);for(const t of tokens)clearTimeout(t.flash);phase='idle';round=1;best=target=null;next=1;header();progress();setTime(0);build(false);ui.status.textContent='Start practice to set your own benchmark, or start ranked to post a time.';ui.start.disabled=false;ui.start.textContent='Start practice';controls()}
+  ui.start.addEventListener('click',()=>start());ui.reset.addEventListener('click',reset);reset();void refresh();void loadChallenge();
 })();
 </script>
 </body>
 </html>
+
