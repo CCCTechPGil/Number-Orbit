@@ -20,7 +20,7 @@ Open http://127.0.0.1:8787. Two different browser profiles can play against the 
 
 The original GitHub Pages copy and repository were not changed. GitHub Pages only serves static files; it cannot store shared scores. This build includes a Cloudflare Worker, static assets and a SQLite-backed Durable Object. You can retain GitHub as the code repository, then publish the multiplayer edition from a personal or otherwise approved Cloudflare account.
 
-After authorising the CLI in the chosen account, from the repository’s `multiplayer/` folder:
+After authorising the CLI in the chosen account, from this folder:
 
     npx wrangler dev
     npx wrangler deploy
@@ -32,3 +32,16 @@ Confirm the account and Worker name first. Deployment creates a new publicly rea
     node --test test/leaderboard.test.mjs
 
 The browser test uses Playwright and Chromium. With Playwright installed and a browser executable available, set CHROMIUM to that executable and run `node test/browser.mjs`. It uses an isolated local server and test board; it does not post test records to a live service.
+
+### Keep the original GitHub Pages address
+
+To keep https://ccctechpgil.github.io/Number-Orbit/, deploy the Worker only as the score service. The Worker is configured to accept cross-origin browser calls from https://ccctechpgil.github.io. After deployment:
+
+1. Verify two dummy players on the hosted Worker and confirm the leaderboard and challenge links work.
+2. From the multiplayer folder, run the command below using the real Worker URL. It checks that the live scoreboard responds and permits the GitHub Pages origin before exporting anything.
+
+       node scripts/export-github-pages.mjs https://YOUR-WORKER.workers.dev ../index.html
+
+3. Review the root index change and publish it to the branch GitHub Pages is actually configured to serve. Verify the original URL and repeat the two-profile test there. Leave the current root index in place if the live endpoint check fails.
+
+The game and challenge links stay on the GitHub Pages address. Only leaderboard requests go to the Worker. The Worker will also serve its own copy of the game for deployment testing.

@@ -2,7 +2,10 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import assert from 'node:assert/strict';
 import { serve } from './local-server.mjs';
-const {server,db,url}=await serve();
+let frontend;
+const backend=process.env.ORBIT_SPLIT_ORIGIN?await serve({pagesOrigin:()=>frontend?.url}):null;
+frontend=await serve({apiOrigin:backend?.url});
+const {server,db,url}=frontend;
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']});
 try {
   const [a,b]=await Promise.all([browser.newContext({viewport:{width:375,height:812},isMobile:true,hasTouch:true}), browser.newContext({viewport:{width:1024,height:768}})]);
@@ -44,4 +47,4 @@ try {
   await left.getByRole('button',{name:'Share my time'}).waitFor();
   assert.deepEqual(errors,[]);
   console.log('Verified: mobile fit, practice rule, ranked runs, cross-browser leaderboard, crown takeover, challenge links, refresh and persistence.');
-}finally{await browser.close(); await new Promise(r=>server.close(r)); db.close();}
+}finally{await browser.close(); await new Promise(r=>server.close(r)); db.close(); if(backend){await new Promise(r=>backend.server.close(r));backend.db.close();}}

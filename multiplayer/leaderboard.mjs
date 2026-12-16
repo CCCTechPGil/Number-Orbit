@@ -33,7 +33,6 @@ export function createLeaderboard(sql, clock = Date.now, atomic = f => f()) {
       return challenge?json({challenge}):error('That challenge could not be found.',404);
     }
     if(req.method!=='POST'||!['/api/start','/api/finish'].includes(url.pathname)) return error('Not found.',404);
-    if(req.headers.has('origin') && req.headers.get('origin')!==url.origin) return error('Open the game directly to post a score.',403);
     if(!(req.headers.get('content-type')??'').startsWith('application/json')) return error('Expected JSON.',415);
     const acceptedAt=clock();
     let body;
