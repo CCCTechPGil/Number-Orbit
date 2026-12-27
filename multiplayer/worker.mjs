@@ -18,7 +18,7 @@ export default {
     const path=new URL(req.url).pathname;
     if(path.startsWith('/api/')) {
       const game=new URL(req.url).searchParams.get('game')||'';
-      const name=path.startsWith('/api/arcade/')&&/^(sum|rush|recall|maze|missing|mosaic-(25|40|60|80))$/.test(game)?'arcade-v1-'+game:'number-orbit-v1';
+      const name=path.startsWith('/api/arcade/')&&/^(sum|rush|recall|maze|missing|mosaic-(super-)?(25|40|60|80))$/.test(game)?'arcade-v1-'+game:'number-orbit-v1';
       return serveApi(req,request=>env.LEADERBOARD.getByName(name).fetch(request),env.PAGES_ORIGIN);
     }
     return env.ASSETS.fetch(req);

@@ -1,6 +1,7 @@
 import {games,verify} from './arcade-engine.mjs';
 const mosaic=/^mosaic-(25|40|60|80)$/;
-const valid=g=>Object.hasOwn(games,g)||mosaic.test(g);
+const mosaicSuper=/^mosaic-super-(25|40|60|80)$/;
+const valid=g=>Object.hasOwn(games,g)||mosaic.test(g)||mosaicSuper.test(g);
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const error=(error,status=400)=>json({error},status);
 export function arcade(sql,clock=Date.now,atomic=f=>f()){
@@ -8,7 +9,7 @@ export function arcade(sql,clock=Date.now,atomic=f=>f()){
  sql.exec('CREATE INDEX IF NOT EXISTS arcade_run_owner ON arcade_runs(owner,started)');
  sql.exec('CREATE TABLE IF NOT EXISTS arcade_bests (game TEXT NOT NULL, slug TEXT NOT NULL, alias TEXT NOT NULL, value INTEGER NOT NULL, recordedAt INTEGER NOT NULL, PRIMARY KEY(game,slug))');
  const read=(q,...a)=>[...sql.exec(q,...a)];
- const order=g=>games[g]?.type==='score'?'DESC':'ASC';
+ const order=g=>games[g]?.type==='score'||mosaicSuper.test(g)?'DESC':'ASC';
  const scores=g=>read('SELECT alias,value,recordedAt FROM arcade_bests WHERE game=? ORDER BY value '+order(g)+',recordedAt ASC,slug ASC LIMIT 20',g);
  return async req=>{let url=new URL(req.url),game=url.searchParams.get('game');
  if(!valid(game))return error('Unknown game.',404);
@@ -26,9 +27,11 @@ export function arcade(sql,clock=Date.now,atomic=f=>f()){
  if(!run||run.owner!==owner)return error('Round not found.',404);
  if(run.used)return error('Round already recorded.',409);
  let elapsed=body.elapsed,server=now-run.started;
- if(!Number.isInteger(elapsed)||elapsed<1000||elapsed>1800000||elapsed>server+1000||server-elapsed>8000)return error('Timer could not be verified. Start a new round.',409);
+ if(!Number.isInteger(elapsed)||elapsed<1000||elapsed>1800000||elapsed>server+1000||(mosaicSuper.test(game)?server>1808000:server-elapsed>8000))return error('Timer could not be verified. Start a new round.',409);
  let value=null;
- if(mosaic.test(game)){let count=Number(game.split('-')[1]),a=body.actions;
+ if(mosaicSuper.test(game)){let count=Number(game.split('-')[2]),marks=body.actions;
+ if(Array.isArray(marks)&&marks.length<=count&&marks.every((v,i)=>Array.isArray(v)&&v.length===2&&v[0]===i+1&&Number.isInteger(v[1])&&v[1]>=0&&v[1]<=elapsed&&(i===0?v[1]<3000:v[1]>marks[i-1][1]&&v[1]-marks[i-1][1]<3000))){const last=marks.at(-1)?.[1]??0;if(elapsed===(marks.length===count?last:last+3000))value=marks.length;}
+ }else if(mosaic.test(game)){let count=Number(game.split('-')[1]),a=body.actions;
  if(elapsed>=3000&&Array.isArray(a)&&a.length===count&&a.every((v,i)=>Array.isArray(v)&&v[0]===i+1&&Number.isInteger(v[1])&&v[1]>=0&&v[1]<=elapsed&&(i===0||v[1]>a[i-1][1]))&&a.at(-1)[1]===elapsed)value=elapsed;
  }else value=verify(game,run.seed,body.actions,elapsed);
  if(value===null)return error('Round could not be verified.',409);
