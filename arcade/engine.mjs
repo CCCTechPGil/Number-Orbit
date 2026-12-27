@@ -1,0 +1,24 @@
+export const games={sum:{title:'Sum Sprint',type:'score',duration:60000,desc:'Pick two tiles that add up to the target. Score as many pairs as you can in 60 seconds.',tag:'Mental maths',accent:'#ffb66d'},rush:{title:'Number Rush',type:'score',duration:60000,desc:'Tap numbers in order. Every completed set of nine shuffles the board. How many can you find in 60 seconds?',tag:'Speed & focus',accent:'#69ddff'},recall:{title:'Number Recall',type:'score',duration:60000,desc:'Memorise where the numbers are, then tap the hidden tiles in order. The pattern grows after each successful set.',tag:'Memory',accent:'#d4a7ff'},maze:{title:'Number Maze',type:'time',desc:'Follow the numbered path from 1 to 50. Tap the next adjacent tile to reveal your route.',tag:'Path finder',accent:'#92e4ad'},missing:{title:'Missing Link',type:'time',desc:'Complete 12 number patterns as quickly as possible. Choose the missing value from four answers.',tag:'Logic',accent:'#ffe383'}};
+export function rand(seed){let x=seed>>>0;return()=>{x=(x+0x6D2B79F5)>>>0;let z=Math.imul(x^(x>>>15),1|x);z^=z+Math.imul(z^(z>>>7),61|z);return ((z^(z>>>14))>>>0)/4294967296}}
+const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const integers=n=>Array.from({length:n},(_,i)=>i);
+export function engine(game,seed){const r=rand(seed),g=games[game];if(!g)throw Error('Invalid game');let s={score:0,wrong:0,round:0,ended:false,next:1,selected:-1,last:0,board:[],target:0,revealUntil:0};let sequence=[];
+ function newRound(t){s.round++;s.selected=-1;
+ if(game==='sum'){let a=1+Math.floor(r()*19),b=1+Math.floor(r()*19);s.target=a+b;s.board=shuffle([a,b,...integers(14).map(()=>1+Math.floor(r()*19))],r)}
+ if(game==='rush'){s.board=shuffle(integers(9).map(i=>s.score+i+1),r);s.next=s.score+1;}
+ if(game==='recall'){let n=Math.min(3+s.round-1,9);sequence=shuffle(integers(16),r).slice(0,n);s.board=integers(16).map(i=>sequence.indexOf(i)+1);s.next=1;s.revealUntil=t+Math.min(4500,1700+n*340);}
+ if(game==='missing'){let type=Math.floor(r()*5),start=2+Math.floor(r()*15),step=2+Math.floor(r()*7),q=integers(5).map(i=>type===0?start+step*i:type===1?start+step*(4-i):type===2?start+i*i:type===3?start+step*i*(i+1)/2:start*(2**i));let idx=1+Math.floor(r()*3),ans=q[idx];q[idx]=null;let opts=new Set([ans]);while(opts.size<4)opts.add(Math.max(0,ans+(r()<.5?-1:1)*(1+Math.floor(r()*Math.max(5,step*2)))));s.pattern=q;s.answer=ans;s.board=shuffle([...opts],r)}
+ }
+ if(game==='maze'){const w=8,h=7;let path=[];for(let y=0;y<h;y++){let row=integers(w);if(y%2)row.reverse();for(const x of row)path.push(y*w+x)}// Hamiltonian path backbite randomization, preserves adjacency
+ const neighbors=i=>[i%w>0?i-1:-1,i%w<w-1?i+1:-1,i>=w?i-w:-1,i<(h-1)*w?i+w:-1].filter(j=>j>=0);
+ for(let k=0;k<700;k++){if(r()<.5)path.reverse();let end=path[0],nn=neighbors(end).filter(j=>j!==path[1]);if(!nn.length)continue;let j=path.indexOf(nn[Math.floor(r()*nn.length)]);path=[...path.slice(0,j).reverse(),...path.slice(j)];}const off=Math.floor(r()*7);path=path.slice(off,off+50);s.board=integers(w*h).map(i=>path.indexOf(i)+1);s.path=path;}
+ else newRound(0);
+ function press(i,t){if(s.ended||!Number.isInteger(i)||i<0||i>=s.board.length||!Number.isInteger(t)||t<s.last||t<0||t>1800000||g.duration&&t>=g.duration)return false;s.last=t;let val=s.board[i];
+ if(game==='sum'){if(s.selected===i){s.selected=-1;return true;}if(s.selected<0){s.selected=i;return true;}if(s.board[s.selected]+val===s.target){s.score++;newRound(t);}else{s.wrong++;s.selected=-1;}return true;}
+ if(game==='rush'){if(val!==s.next){s.wrong++;return true;}s.board[i]=0;s.score++;if(s.score%9===0)newRound(t);else s.next++;return true;}
+ if(game==='recall'){if(t<s.revealUntil||val===0&&s.next===0)return false;if(i!==sequence[s.next-1]){s.wrong++;s.round=Math.max(0,s.round-2);newRound(t);return true;}s.score++;s.board[i]=-1;s.next++;if(s.next>sequence.length)newRound(t);return true;}
+ if(game==='maze'){if(val!==s.next){s.wrong++;return true;}s.score++;s.next++;if(s.next>50)s.ended=true;return true;}
+ if(game==='missing'){if(val!==s.answer){s.wrong++;return true;}s.score++;if(s.score===12)s.ended=true;else newRound(t);return true;}
+ return false;}
+ return {s,press};}
+export function verify(game,seed,actions,elapsed){let g=games[game];if(!g||!Array.isArray(actions)||actions.length>1800||!Number.isInteger(elapsed)||elapsed<1000||elapsed>1800000)return null;let e=engine(game,seed),prev=-1;if(g.duration&&Math.abs(elapsed-g.duration)>2000)return null;for(let a of actions){if(!Array.isArray(a)||a.length!==2||a[1]<=prev||a[1]>elapsed||!e.press(a[0],a[1]))return null;prev=a[1];}if(g.type==='time'&&(!e.s.ended||elapsed!==prev||elapsed<5000))return null;if(g.type==='score'&&e.s.score===0)return null;return g.type==='time'?elapsed:e.s.score;}
